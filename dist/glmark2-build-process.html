@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>glmark2 编译构建文档</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --color-bg: #0d1117;
+    --color-surface: #161b22;
+    --color-surface-alt: #1c2128;
+    --color-border: #30363d;
+    --color-border-light: #21262d;
+    --color-text: #e6edf3;
+    --color-text-secondary: #8b949e;
+    --color-text-muted: #6e7681;
+    --color-accent: #58a6ff;
+    --color-accent-dim: #1f6feb;
+    --color-green: #3fb950;
+    --color-green-dim: #238636;
+    --color-orange: #d29922;
+    --color-red: #f85149;
+    --color-purple: #bc8cff;
+    --color-cyan: #39d353;
+    --color-code-bg: #0d1117;
+    --color-inline-code-bg: rgba(110,118,129,0.2);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", Helvetica, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  header {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  header h1 .logo-icon {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--color-accent), var(--color-purple));
+    border-radius: 6px;
+    vertical-align: middle;
+    margin-right: 0.5rem;
+    position: relative;
+    top: -2px;
+  }
+
+  header .subtitle {
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .toc {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .toc h2 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+  }
+
+  .toc ol {
+    list-style: none;
+    counter-reset: toc-counter;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.35rem 1.5rem;
+  }
+
+  .toc ol li {
+    counter-increment: toc-counter;
+  }
+
+  .toc ol li::before {
+    content: counter(toc-counter) ".";
+    color: var(--color-accent);
+    font-weight: 600;
+    margin-right: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .toc a {
+    color: var(--color-accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .toc a:hover { text-decoration: underline; }
+
+  section {
+    margin-bottom: 2.5rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text);
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 .section-number {
+    color: var(--color-accent);
+    margin-right: 0.5rem;
+    font-weight: 700;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 1.5rem 0 0.75rem;
+  }
+
+  h3 .sub-number {
+    color: var(--color-purple);
+    margin-right: 0.4rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin-bottom: 0.75rem;
+    color: var(--color-text);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+  }
+
+  thead {
+    background: var(--color-surface-alt);
+  }
+
+  th {
+    padding: 0.65rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  td {
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid var(--color-border-light);
+    color: var(--color-text);
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tbody tr:hover {
+    background: rgba(88, 166, 255, 0.04);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--color-inline-code-bg);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: var(--color-accent);
+  }
+
+  pre {
+    background: var(--color-code-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    margin-bottom: 1.25rem;
+    line-height: 1.55;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    font-size: 0.85rem;
+    color: var(--color-text);
+  }
+
+  .code-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .code-label span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .highlight-keyword { color: #ff7b72; }
+  .highlight-string { color: #a5d6ff; }
+  .highlight-comment { color: var(--color-text-muted); font-style: italic; }
+  .highlight-section { color: #ffa657; }
+  .highlight-key { color: #d2a8ff; }
+  .highlight-value { color: #79c0ff; }
+  .highlight-command { color: #7ee787; }
+  .highlight-flag { color: #ffa657; }
+  .highlight-variable { color: #ffa657; }
+  .highlight-shebang { color: var(--color-text-muted); }
+
+  .info-box {
+    background: rgba(31, 111, 235, 0.08);
+    border: 1px solid rgba(31, 111, 235, 0.25);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .info-box.warning {
+    background: rgba(210, 153, 34, 0.08);
+    border-color: rgba(210, 153, 34, 0.25);
+  }
+
+  .info-box.success {
+    background: rgba(63, 185, 80, 0.08);
+    border-color: rgba(63, 185, 80, 0.25);
+  }
+
+  .info-box p { margin-bottom: 0; font-size: 0.9rem; }
+
+  .badge {
+    display: inline-block;
+    padding: 0.15em 0.55em;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .badge-green { background: rgba(63,185,80,0.15); color: var(--color-green); }
+  .badge-blue { background: rgba(88,166,255,0.15); color: var(--color-accent); }
+  .badge-orange { background: rgba(210,153,34,0.15); color: var(--color-orange); }
+  .badge-purple { background: rgba(188,140,255,0.15); color: var(--color-purple); }
+
+  .dir-tree {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+    background: var(--color-code-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+  }
+
+  .dir-tree .dir-name { color: var(--color-accent); font-weight: 600; }
+  .dir-tree .file-name { color: var(--color-text); }
+
+  .faq-item {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .faq-item .faq-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--color-accent-dim);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .faq-item .faq-question {
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.35rem;
+  }
+
+  .faq-item .faq-answer {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    padding-left: 2rem;
+  }
+
+  .faq-item .faq-answer code {
+    font-size: 0.82rem;
+  }
+
+  footer {
+    text-align: center;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 768px) {
+    .container { padding: 1rem; }
+    header h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.25rem; }
+    table { font-size: 0.8rem; }
+    th, td { padding: 0.4rem 0.6rem; }
+    .toc ol { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1><span class="logo-icon"></span>glmark2 编译构建文档</h1>
+  <p class="subtitle">OpenGL 2.0 与 OpenGL ES 2.0 性能基准测试工具 · 构建指南</p>
+</header>
+
+<nav class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#section-1">构建环境</a></li>
+    <li><a href="#section-2">依赖库</a></li>
+    <li><a href="#section-3">交叉编译配置</a></li>
+    <li><a href="#section-4">构建命令</a></li>
+    <li><a href="#section-5">构建结果</a></li>
+    <li><a href="#section-6">Android 构建</a></li>
+    <li><a href="#section-7">输出目录结构</a></li>
+    <li><a href="#section-8">常见构建问题及解决方案</a></li>
+  </ol>
+</nav>
+
+<section id="section-1">
+  <h2><span class="section-number">1.</span>构建环境</h2>
+  <table>
+    <thead>
+      <tr><th>属性</th><th>值</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Host 系统</td><td>Ubuntu 22.04 (x86_64)</td></tr>
+      <tr><td>构建系统</td><td>Meson 1.x + Ninja</td></tr>
+      <tr><td>ARM32 工具链</td><td>arm-linux-gnueabihf-gcc/g++ 13.3.0</td></tr>
+      <tr><td>ARM64 工具链</td><td>aarch64-linux-gnu-gcc/g++ 13.3.0</td></tr>
+      <tr><td>x86_64 工具链</td><td>gcc/g++ 13.3.0 (native)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="section-2">
+  <h2><span class="section-number">2.</span>依赖库</h2>
+  <table>
+    <thead>
+      <tr><th>依赖</th><th>版本</th><th>用途</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>libdrm</td><td>2.4.125</td><td>DRM/KMS 后端</td></tr>
+      <tr><td>gbm</td><td>25.2.8</td><td>GBM 后端</td></tr>
+      <tr><td>libudev</td><td>255</td><td>DRM 后端设备管理</td></tr>
+      <tr><td>wayland-client</td><td>1.22.0</td><td>Wayland 后端</td></tr>
+      <tr><td>wayland-cursor</td><td>1.22.0</td><td>Wayland 光标</td></tr>
+      <tr><td>wayland-egl</td><td>18.1.0</td><td>Wayland EGL</td></tr>
+      <tr><td>wayland-protocols</td><td>1.45</td><td>Wayland 协议定义</td></tr>
+      <tr><td>wayland-scanner</td><td>1.22.0</td><td>Wayland 协议代码生成</td></tr>
+      <tr><td>libjpeg</td><td>2.1.5</td><td>JPEG 图像解码</td></tr>
+      <tr><td>libpng</td><td>1.6.43</td><td>PNG 图像解码</td></tr>
+      <tr><td>libx11</td><td>2:1.8.7</td><td>X11 后端</td></tr>
+      <tr><td>libEGL</td><td>-</td><td>EGL 接口</td></tr>
+      <tr><td>libGLESv2</td><td>-</td><td>OpenGL ES 2.0</td></tr>
+      <tr><td>libGL</td><td>-</td><td>OpenGL</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="section-3">
+  <h2><span class="section-number">3.</span>交叉编译配置</h2>
+
+  <h3><span class="sub-number">3.1</span>ARM32 交叉编译文件 (cross-arm32.txt)</h3>
+  <div class="code-label"><span>ini</span><span class="badge badge-orange">cross-file</span></div>
+  <pre><code><span class="highlight-section">[binaries]</span>
+<span class="highlight-key">c</span> = <span class="highlight-string">'arm-linux-gnueabihf-gcc'</span>
+<span class="highlight-key">cpp</span> = <span class="highlight-string">'arm-linux-gnueabihf-g++'</span>
+<span class="highlight-key">ar</span> = <span class="highlight-string">'arm-linux-gnueabihf-ar'</span>
+<span class="highlight-key">strip</span> = <span class="highlight-string">'arm-linux-gnueabihf-strip'</span>
+<span class="highlight-key">pkgconfig</span> = <span class="highlight-string">'/workspace/pkg-config-arm32'</span>
+
+<span class="highlight-section">[built-in options]</span>
+<span class="highlight-key">cpp_args</span> = [<span class="highlight-string">'-I/usr/include/arm-linux-gnueabihf'</span>]
+
+<span class="highlight-section">[host_machine]</span>
+<span class="highlight-key">system</span> = <span class="highlight-string">'linux'</span>
+<span class="highlight-key">cpu_family</span> = <span class="highlight-string">'arm'</span>
+<span class="highlight-key">cpu</span> = <span class="highlight-string">'armv7l'</span>
+<span class="highlight-key">endian</span> = <span class="highlight-string">'little'</span></code></pre>
+
+  <h3><span class="sub-number">3.2</span>ARM64 交叉编译文件 (cross-arm64.txt)</h3>
+  <div class="code-label"><span>ini</span><span class="badge badge-orange">cross-file</span></div>
+  <pre><code><span class="highlight-section">[binaries]</span>
+<span class="highlight-key">c</span> = <span class="highlight-string">'aarch64-linux-gnu-gcc'</span>
+<span class="highlight-key">cpp</span> = <span class="highlight-string">'aarch64-linux-gnu-g++'</span>
+<span class="highlight-key">ar</span> = <span class="highlight-string">'aarch64-linux-gnu-ar'</span>
+<span class="highlight-key">strip</span> = <span class="highlight-string">'aarch64-linux-gnu-strip'</span>
+<span class="highlight-key">pkgconfig</span> = <span class="highlight-string">'/workspace/pkg-config-arm64'</span>
+
+<span class="highlight-section">[built-in options]</span>
+<span class="highlight-key">cpp_args</span> = [<span class="highlight-string">'-I/usr/include/aarch64-linux-gnu'</span>]
+
+<span class="highlight-section">[host_machine]</span>
+<span class="highlight-key">system</span> = <span class="highlight-string">'linux'</span>
+<span class="highlight-key">cpu_family</span> = <span class="highlight-string">'aarch64'</span>
+<span class="highlight-key">cpu</span> = <span class="highlight-string">'aarch64'</span>
+<span class="highlight-key">endian</span> = <span class="highlight-string">'little'</span></code></pre>
+
+  <h3><span class="sub-number">3.3</span>pkg-config 包装脚本</h3>
+  <p>对于交叉编译，需要包装 pkg-config 以指向正确的架构特定 pkgconfig 目录。</p>
+
+  <p><strong>ARM32</strong> (<code>pkg-config-arm32</code>)：</p>
+  <pre><code><span class="highlight-shebang">#!/bin/bash</span>
+<span class="highlight-keyword">export</span> <span class="highlight-variable">PKG_CONFIG_LIBDIR</span>=<span class="highlight-string">/usr/lib/arm-linux-gnueabihf/pkgconfig:/usr/share/pkgconfig</span>
+<span class="highlight-keyword">exec</span> pkg-config <span class="highlight-string">"$@"</span></code></pre>
+
+  <p><strong>ARM64</strong> (<code>pkg-config-arm64</code>)：</p>
+  <pre><code><span class="highlight-shebang">#!/bin/bash</span>
+<span class="highlight-keyword">export</span> <span class="highlight-variable">PKG_CONFIG_LIBDIR</span>=<span class="highlight-string">/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig</span>
+<span class="highlight-keyword">exec</span> pkg-config <span class="highlight-string">"$@"</span></code></pre>
+</section>
+
+<section id="section-4">
+  <h2><span class="section-number">4.</span>构建命令</h2>
+
+  <h3><span class="sub-number">4.1</span>ARM32 构建</h3>
+  <pre><code><span class="highlight-comment"># 配置</span>
+<span class="highlight-command">meson</span> setup build-arm32 <span class="highlight-flag">--cross-file</span> cross-arm32.txt \
+  <span class="highlight-flag">-Dflavors=</span>wayland-gl,wayland-glesv2,drm-gl,drm-glesv2,gbm-gl,gbm-glesv2,null-gl,null-glesv2
+
+<span class="highlight-comment"># 编译</span>
+<span class="highlight-command">ninja</span> <span class="highlight-flag">-C</span> build-arm32</code></pre>
+
+  <h3><span class="sub-number">4.2</span>ARM64 构建</h3>
+  <pre><code><span class="highlight-comment"># 配置</span>
+<span class="highlight-command">meson</span> setup build-arm64 <span class="highlight-flag">--cross-file</span> cross-arm64.txt \
+  <span class="highlight-flag">-Dflavors=</span>wayland-gl,wayland-glesv2,drm-gl,drm-glesv2,gbm-gl,gbm-glesv2,null-gl,null-glesv2
+
+<span class="highlight-comment"># 编译</span>
+<span class="highlight-command">ninja</span> <span class="highlight-flag">-C</span> build-arm64</code></pre>
+
+  <h3><span class="sub-number">4.3</span>x86_64 原生构建</h3>
+  <pre><code><span class="highlight-comment"># 配置</span>
+<span class="highlight-command">meson</span> setup build-x86_64 \
+  <span class="highlight-flag">-Dflavors=</span>wayland-gl,wayland-glesv2,drm-gl,drm-glesv2,gbm-gl,gbm-glesv2,null-gl,null-glesv2
+
+<span class="highlight-comment"># 编译</span>
+<span class="highlight-command">ninja</span> <span class="highlight-flag">-C</span> build-x86_64</code></pre>
+</section>
+
+<section id="section-5">
+  <h2><span class="section-number">5.</span>构建结果</h2>
+
+  <div class="info-box success">
+    <p>✅ 所有三种架构的构建均成功完成（各 181/181 编译单元）</p>
+  </div>
+
+  <h3><span class="sub-number">5.1</span>生成的二进制文件</h3>
+  <table>
+    <thead>
+      <tr><th>Flavor</th><th>二进制名称</th><th>后端</th><th>GL API</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="badge badge-blue">wayland-gl</span></td><td>glmark2-wayland</td><td>Wayland</td><td>OpenGL</td></tr>
+      <tr><td><span class="badge badge-blue">wayland-glesv2</span></td><td>glmark2-es2-wayland</td><td>Wayland</td><td>OpenGL ES 2.0</td></tr>
+      <tr><td><span class="badge badge-green">drm-gl</span></td><td>glmark2-drm</td><td>DRM/KMS</td><td>OpenGL</td></tr>
+      <tr><td><span class="badge badge-green">drm-glesv2</span></td><td>glmark2-es2-drm</td><td>DRM/KMS</td><td>OpenGL ES 2.0</td></tr>
+      <tr><td><span class="badge badge-purple">gbm-gl</span></td><td>glmark2-gbm</td><td>GBM</td><td>OpenGL</td></tr>
+      <tr><td><span class="badge badge-purple">gbm-glesv2</span></td><td>glmark2-es2-gbm</td><td>GBM</td><td>OpenGL ES 2.0</td></tr>
+      <tr><td><span class="badge badge-orange">null-gl</span></td><td>glmark2-null</td><td>Null (headless)</td><td>OpenGL</td></tr>
+      <tr><td><span class="badge badge-orange">null-glesv2</span></td><td>glmark2-es2-null</td><td>Null (headless)</td><td>OpenGL ES 2.0</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="sub-number">5.2</span>文件类型验证</h3>
+  <table>
+    <thead>
+      <tr><th>架构</th><th>ELF 类型</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="badge badge-blue">ARM32</span></td><td>ELF 32-bit LSB pie executable, ARM, EABI5, dynamic, interpreter /lib/ld-linux-armhf.so.3</td></tr>
+      <tr><td><span class="badge badge-green">ARM64</span></td><td>ELF 64-bit LSB pie executable, ARM aarch64, dynamic, interpreter /lib/ld-linux-aarch64.so.1</td></tr>
+      <tr><td><span class="badge badge-purple">x86_64</span></td><td>ELF 64-bit LSB pie executable, x86-64, dynamic, interpreter /lib64/ld-linux-x86-64.so.2</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="sub-number">5.3</span>编译警告</h3>
+  <div class="info-box warning">
+    <p>⚠️ ARM32 构建中有 GCC 7.1 ABI 变更的 note（<code>parameter passing for argument of type ... changed in GCC 7.1</code>），这是 ARM 平台上 <code>std::vector&lt;uint64_t&gt;</code> 的已知行为，不影响功能正确性。ARM64 和 x86_64 构建无此类警告。</p>
+  </div>
+</section>
+
+<section id="section-6">
+  <h2><span class="section-number">6.</span>Android 构建</h2>
+
+  <h3><span class="sub-number">6.1</span>前置条件</h3>
+  <ul style="list-style: none; padding-left: 0; margin-bottom: 1rem;">
+    <li style="padding: 0.25rem 0;">📦 Android SDK (with build-tools 26.0.1)</li>
+    <li style="padding: 0.25rem 0;">📦 Android NDK (tested with r18b+)</li>
+    <li style="padding: 0.25rem 0;">📦 JDK 8</li>
+    <li style="padding: 0.25rem 0;">🔧 环境变量: <code>ANDROID_SDK</code>, <code>ANDROID_NDK</code>, <code>JAVA_HOME</code></li>
+  </ul>
+
+  <h3><span class="sub-number">6.2</span>构建步骤</h3>
+  <pre><code><span class="highlight-comment"># 安装 JDK</span>
+<span class="highlight-command">sudo</span> apt-get install openjdk-8-jdk
+
+<span class="highlight-comment"># 设置环境变量</span>
+<span class="highlight-keyword">export</span> <span class="highlight-variable">ANDROID_SDK</span>=<span class="highlight-string">/path/to/Android/Sdk</span>
+<span class="highlight-keyword">export</span> <span class="highlight-variable">ANDROID_NDK</span>=<span class="highlight-string">/path/to/Android/Sdk/ndk-bundle</span>
+<span class="highlight-keyword">export</span> <span class="highlight-variable">JAVA_HOME</span>=<span class="highlight-string">/usr/lib/jvm/java-8-openjdk-amd64</span>
+
+<span class="highlight-comment"># 构建</span>
+<span class="highlight-command">cd</span> android
+<span class="highlight-command">./build.sh</span>
+
+<span class="highlight-comment"># 安装</span>
+<span class="highlight-command">adb</span> install glmark2.apk</code></pre>
+
+  <h3><span class="sub-number">6.3</span>NDK 配置</h3>
+  <table>
+    <thead>
+      <tr><th>配置项</th><th>值</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>APP_ABI</td><td>all（支持所有 CPU 架构，包括 ARM32 armeabi-v7a 和 ARM64 arm64-v8a）</td></tr>
+      <tr><td>APP_STL</td><td>c++_static</td></tr>
+      <tr><td>APP_PLATFORM</td><td>android-16</td></tr>
+      <tr><td>APP_CPPFLAGS</td><td>-std=c++17</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="section-7">
+  <h2><span class="section-number">7.</span>输出目录结构</h2>
+  <div class="dir-tree">
+    <span class="dir-name">dist/</span><br>
+    ├── <span class="dir-name">bin/</span><br>
+    │   ├── <span class="dir-name">arm32/</span><br>
+    │   │   ├── <span class="file-name">glmark2-wayland</span><br>
+    │   │   ├── <span class="file-name">glmark2-es2-wayland</span><br>
+    │   │   ├── <span class="file-name">glmark2-drm</span><br>
+    │   │   ├── <span class="file-name">glmark2-es2-drm</span><br>
+    │   │   ├── <span class="file-name">glmark2-gbm</span><br>
+    │   │   ├── <span class="file-name">glmark2-es2-gbm</span><br>
+    │   │   ├── <span class="file-name">glmark2-null</span><br>
+    │   │   └── <span class="file-name">glmark2-es2-null</span><br>
+    │   ├── <span class="dir-name">arm64/</span><br>
+    │   │   ├── <span class="file-name">glmark2-wayland</span><br>
+    │   │   ├── <span class="file-name">glmark2-es2-wayland</span><br>
+    │   │   ├── <span class="file-name">glmark2-drm</span><br>
+    │   │   ├── <span class="file-name">glmark2-es2-drm</span><br>
+    │   │   ├── <span class="file-name">glmark2-gbm</span><br>
+    │   │   ├── <span class="file-name">glmark2-es2-gbm</span><br>
+    │   │   ├── <span class="file-name">glmark2-null</span><br>
+    │   │   └── <span class="file-name">glmark2-es2-null</span><br>
+    │   └── <span class="dir-name">x86_64/</span><br>
+    │       ├── <span class="file-name">glmark2-wayland</span><br>
+    │       ├── <span class="file-name">glmark2-es2-wayland</span><br>
+    │       ├── <span class="file-name">glmark2-drm</span><br>
+    │       ├── <span class="file-name">glmark2-es2-drm</span><br>
+    │       ├── <span class="file-name">glmark2-gbm</span><br>
+    │       ├── <span class="file-name">glmark2-es2-gbm</span><br>
+    │       ├── <span class="file-name">glmark2-null</span><br>
+    │       └── <span class="file-name">glmark2-es2-null</span>
+  </div>
+</section>
+
+<section id="section-8">
+  <h2><span class="section-number">8.</span>常见构建问题及解决方案</h2>
+
+  <div class="faq-item">
+    <div class="faq-question"><span class="faq-number">1</span>交叉编译时找不到架构特定的头文件</div>
+    <div class="faq-answer">在 cross-file 的 <code>[built-in options]</code> 中添加 <code>cpp_args = ['-I/usr/include/&lt;triple&gt;']</code></div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-question"><span class="faq-number">2</span>pkg-config 找不到交叉编译库</div>
+    <div class="faq-answer">创建 pkg-config 包装脚本，设置 <code>PKG_CONFIG_LIBDIR</code></div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-question"><span class="faq-number">3</span>gbm_surface_create_with_modifiers2 检测</div>
+    <div class="faq-answer">meson 自动通过 <code>has_function</code> 检测，gbm &gt;= 17.1 时可用</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-question"><span class="faq-number">4</span>ARM32 ABI 警告</div>
+    <div class="faq-answer">GCC 7.1+ 的已知行为，不影响正确性</div>
+  </div>
+</section>
+
+<footer>
+  <p>glmark2 编译构建文档 · 基于 glmark2 2023.01 版本构建结果生成</p>
+</footer>
+
+</div>
+</body>
+</html>

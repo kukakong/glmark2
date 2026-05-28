@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>glmark2 使用说明与参数文档</title>
+<style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-bg: #f8f9fb;
+  --color-surface: #ffffff;
+  --color-primary: #2563eb;
+  --color-primary-light: #dbeafe;
+  --color-text: #1e293b;
+  --color-text-secondary: #64748b;
+  --color-border: #e2e8f0;
+  --color-code-bg: #f1f5f9;
+  --color-code-text: #0f172a;
+  --color-accent: #7c3aed;
+  --color-accent-light: #ede9fe;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --sidebar-width: 260px;
+  --header-height: 60px;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 24px);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.75;
+  font-size: 16px;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  z-index: 100;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.header-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-badge {
+  display: inline-block;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  margin-left: 10px;
+  vertical-align: middle;
+  letter-spacing: 0.5px;
+}
+
+.sidebar {
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
+  padding: 20px 0;
+  z-index: 90;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 2px;
+}
+
+.sidebar-section {
+  margin-bottom: 8px;
+}
+
+.sidebar-link {
+  display: block;
+  padding: 6px 20px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-link:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  text-decoration: none;
+  border-left-color: var(--color-primary);
+}
+
+.sidebar-link.active {
+  color: var(--color-primary);
+  font-weight: 600;
+  border-left-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.sidebar-sublink {
+  display: block;
+  padding: 4px 20px 4px 36px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-sublink:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  text-decoration: none;
+  border-left-color: var(--color-primary);
+}
+
+.main {
+  margin-left: var(--sidebar-width);
+  margin-top: var(--header-height);
+  padding: 32px 48px 80px;
+  max-width: 960px;
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--color-text);
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+
+h1 + .subtitle {
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  margin-bottom: 40px;
+}
+
+h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-top: 56px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--color-primary-light);
+}
+
+h3 {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-top: 36px;
+  margin-bottom: 12px;
+}
+
+h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+p {
+  margin-bottom: 14px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 24px;
+  font-size: 14px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+thead {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+thead th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+tbody tr:hover {
+  background: var(--color-primary-light);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+code {
+  font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "SF Mono", Consolas, monospace;
+  background: var(--color-code-bg);
+  color: var(--color-code-text);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.875em;
+  word-break: break-all;
+}
+
+pre {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin: 16px 0 24px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  word-break: normal;
+}
+
+pre .comment {
+  color: #94a3b8;
+}
+
+pre .command {
+  color: #7dd3fc;
+}
+
+pre .flag {
+  color: #c4b5fd;
+}
+
+pre .string {
+  color: #86efac;
+}
+
+pre .keyword {
+  color: #fbbf24;
+}
+
+ul, ol {
+  margin: 10px 0 18px 24px;
+}
+
+li {
+  margin-bottom: 6px;
+}
+
+.detail-box {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin: 16px 0 24px;
+}
+
+.detail-box h4 {
+  margin-top: 0;
+  color: var(--color-primary);
+}
+
+.detail-item {
+  margin-bottom: 10px;
+}
+
+.detail-item strong {
+  color: var(--color-accent);
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  font-size: 14px;
+}
+
+.info-box {
+  background: var(--color-primary-light);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin: 16px 0 24px;
+  font-size: 14px;
+}
+
+.warning-box {
+  background: #fef3c7;
+  border-left: 4px solid var(--color-warning);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin: 16px 0 24px;
+  font-size: 14px;
+}
+
+.section-anchor {
+  display: block;
+  position: relative;
+  top: calc(-1 * var(--header-height) - 24px);
+  visibility: hidden;
+}
+
+.footer {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    display: none;
+  }
+  .main {
+    margin-left: 0;
+    padding: 24px 20px 60px;
+  }
+}
+
+@media (max-width: 600px) {
+  h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+  h3 { font-size: 17px; }
+  table { font-size: 13px; }
+  thead th, tbody td { padding: 8px 10px; }
+  pre { padding: 14px 16px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-title">glmark2 使用说明与参数文档 <span class="header-badge">v2023.01</span></div>
+</header>
+
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <a class="sidebar-link" href="#overview">1. 概述</a>
+    <a class="sidebar-link" href="#binaries">2. 可执行文件与后端对应关系</a>
+    <a class="sidebar-link" href="#parameters">3. 命令行参数详解</a>
+    <a class="sidebar-sublink" href="#benchmark-config">3.1 基准测试配置</a>
+    <a class="sidebar-sublink" href="#render-config">3.2 渲染配置</a>
+    <a class="sidebar-sublink" href="#frame-control">3.3 帧控制</a>
+    <a class="sidebar-sublink" href="#data-path">3.4 数据路径</a>
+    <a class="sidebar-sublink" href="#results">3.5 结果输出</a>
+    <a class="sidebar-sublink" href="#winsys-options">3.6 窗口系统选项</a>
+    <a class="sidebar-sublink" href="#visual-config">3.7 视觉配置详解</a>
+    <a class="sidebar-sublink" href="#debug-info">3.8 调试与信息</a>
+    <a class="sidebar-link" href="#examples">4. 使用示例</a>
+    <a class="sidebar-sublink" href="#example-basic">4.1 基本使用</a>
+    <a class="sidebar-sublink" href="#example-selective">4.2 选择性基准测试</a>
+    <a class="sidebar-sublink" href="#example-offscreen">4.3 离屏渲染（CI/CD）</a>
+    <a class="sidebar-sublink" href="#example-profiling">4.4 性能分析</a>
+    <a class="sidebar-sublink" href="#example-drm">4.5 DRM/KMS 直接渲染</a>
+    <a class="sidebar-sublink" href="#example-validate">4.6 验证模式</a>
+    <a class="sidebar-sublink" href="#example-advanced">4.7 高级选项</a>
+    <a class="sidebar-link" href="#android">5. Android 使用</a>
+    <a class="sidebar-sublink" href="#android-install">5.1 安装</a>
+    <a class="sidebar-sublink" href="#android-params">5.2 命令行参数</a>
+    <a class="sidebar-sublink" href="#android-limitations">5.3 Android 限制</a>
+    <a class="sidebar-link" href="#output">6. 输出解读</a>
+    <a class="sidebar-sublink" href="#output-stdout">6.1 标准输出</a>
+    <a class="sidebar-sublink" href="#output-csv">6.2 CSV 结果文件</a>
+    <a class="sidebar-sublink" href="#output-xml">6.3 XML 结果文件</a>
+    <a class="sidebar-link" href="#dependencies">7. 运行时依赖</a>
+    <a class="sidebar-link" href="#env-vars">8. 环境变量</a>
+  </div>
+</nav>
+
+<main class="main">
+
+<span class="section-anchor" id="overview"></span>
+<h1>glmark2 使用说明与参数文档</h1>
+<p class="subtitle">OpenGL 2.0 与 OpenGL ES 2.0 性能基准测试工具完整参考</p>
+
+<h2>1. 概述</h2>
+<p>glmark2 是一个 OpenGL 2.0 和 OpenGL ES 2.0 性能基准测试工具。它通过运行一系列 3D 场景，测量 GPU 渲染性能并给出综合评分。</p>
+
+<span class="section-anchor" id="binaries"></span>
+<h2>2. 可执行文件与后端对应关系</h2>
+<table>
+<thead>
+<tr><th>二进制名称</th><th>后端</th><th>GL API</th><th>适用场景</th></tr>
+</thead>
+<tbody>
+<tr><td><code>glmark2</code></td><td>X11</td><td>OpenGL</td><td>桌面 Linux X11 环境</td></tr>
+<tr><td><code>glmark2-es2</code></td><td>X11</td><td>OpenGL ES 2.0</td><td>嵌入式 Linux X11 环境</td></tr>
+<tr><td><code>glmark2-egl</code></td><td>X11</td><td>OpenGL (EGL)</td><td>X11 + EGL 环境</td></tr>
+<tr><td><code>glmark2-wayland</code></td><td>Wayland</td><td>OpenGL</td><td>Wayland 桌面环境</td></tr>
+<tr><td><code>glmark2-es2-wayland</code></td><td>Wayland</td><td>OpenGL ES 2.0</td><td>Wayland 嵌入式环境</td></tr>
+<tr><td><code>glmark2-drm</code></td><td>DRM/KMS</td><td>OpenGL</td><td>无窗口系统直接 DRM 渲染</td></tr>
+<tr><td><code>glmark2-es2-drm</code></td><td>DRM/KMS</td><td>OpenGL ES 2.0</td><td>嵌入式 DRM 直接渲染</td></tr>
+<tr><td><code>glmark2-gbm</code></td><td>GBM</td><td>OpenGL</td><td>GBM 缓冲区管理渲染</td></tr>
+<tr><td><code>glmark2-es2-gbm</code></td><td>GBM</td><td>OpenGL ES 2.0</td><td>嵌入式 GBM 渲染</td></tr>
+<tr><td><code>glmark2-es2-dispmanx</code></td><td>Dispmanx</td><td>OpenGL ES 2.0</td><td>Raspberry Pi 环境</td></tr>
+<tr><td><code>glmark2-null</code></td><td>Null</td><td>OpenGL</td><td>无头模式（CI/CD）</td></tr>
+<tr><td><code>glmark2-es2-null</code></td><td>Null</td><td>OpenGL ES 2.0</td><td>无头模式（CI/CD）</td></tr>
+<tr><td><code>glmark2-win32</code></td><td>Win32</td><td>OpenGL</td><td>Windows 环境</td></tr>
+<tr><td><code>glmark2-es2-win32</code></td><td>Win32</td><td>OpenGL ES 2.0</td><td>Windows ES 环境</td></tr>
+</tbody>
+</table>
+
+<span class="section-anchor" id="parameters"></span>
+<h2>3. 命令行参数详解</h2>
+
+<span class="section-anchor" id="benchmark-config"></span>
+<h3>3.1 基准测试配置</h3>
+<table>
+<thead>
+<tr><th>参数</th><th>短选项</th><th>格式</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--benchmark</code></td><td><code>-b</code></td><td>BENCH</td><td>指定要运行的基准描述，格式为 <code>(scene)?(:opt1=val1)*</code>，可多次使用</td></tr>
+<tr><td><code>--benchmark-file</code></td><td><code>-f</code></td><td>FILE</td><td>从文件加载基准描述列表（每行一个），可多次使用</td></tr>
+<tr><td><code>--validate</code></td><td>-</td><td>-</td><td>运行快速输出验证测试而非基准测试</td></tr>
+<tr><td><code>--list-scenes</code></td><td><code>-l</code></td><td>-</td><td>列出所有可用场景及其选项</td></tr>
+<tr><td><code>--show-all-options</code></td><td>-</td><td>-</td><td>显示基准中使用的所有场景选项值（默认仅显示显式设置的选项）</td></tr>
+<tr><td><code>--run-forever</code></td><td>-</td><td>-</td><td>无限循环运行，从最后一个基准回到第一个</td></tr>
+<tr><td><code>--annotate</code></td><td>-</td><td>-</td><td>在屏幕上注释基准信息（等同于 <code>-b :show-fps=true:title=#info#</code>）</td></tr>
+</tbody>
+</table>
+
+<span class="section-anchor" id="render-config"></span>
+<h3>3.2 渲染配置</h3>
+<table>
+<thead>
+<tr><th>参数</th><th>格式</th><th>默认值</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--size</code></td><td>WxH</td><td>800x600</td><td>输出窗口大小。若只指定一个值，则宽高相同</td></tr>
+<tr><td><code>--fullscreen</code></td><td>-</td><td>-</td><td>全屏模式（等同于 <code>--size -1x-1</code>）</td></tr>
+<tr><td><code>--off-screen</code></td><td>[=NUM]</td><td>3</td><td>渲染到离屏表面，在 NUM 个缓冲区间循环（1-10）</td></tr>
+<tr><td><code>--visual-config</code></td><td>C</td><td>-</td><td>渲染目标的视觉配置</td></tr>
+<tr><td><code>--good-config</code></td><td>-</td><td>-</td><td>要求配置满足所有请求的组件要求</td></tr>
+<tr><td><code>--reuse-context</code></td><td>-</td><td>-</td><td>所有场景使用同一 GL 上下文（默认每个场景独立上下文）</td></tr>
+</tbody>
+</table>
+
+<span class="section-anchor" id="frame-control"></span>
+<h3>3.3 帧控制</h3>
+<table>
+<thead>
+<tr><th>参数</th><th>格式</th><th>可选值</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--frame-end</code></td><td>METHOD</td><td>default, none, swap, finish, readpixels</td><td>帧结束方式</td></tr>
+<tr><td><code>--swap-mode</code></td><td>MODE</td><td>default, immediate, mailbox, fifo</td><td>帧交换模式。DRM flavor 支持所有模式，其他 flavor 仅 'fifo' 可用于强制垂直同步</td></tr>
+</tbody>
+</table>
+
+<div class="detail-box">
+<h4>帧结束方式详解</h4>
+<div class="detail-item"><strong>default</strong>：使用默认行为</div>
+<div class="detail-item"><strong>none</strong>：不执行任何帧结束操作</div>
+<div class="detail-item"><strong>swap</strong>：交换缓冲区后结束帧</div>
+<div class="detail-item"><strong>finish</strong>：调用 glFinish() 等待 GPU 完成</div>
+<div class="detail-item"><strong>readpixels</strong>：读取像素以确保渲染完成</div>
+</div>
+
+<div class="detail-box">
+<h4>交换模式详解</h4>
+<div class="detail-item"><strong>immediate</strong>：立即交换，不等待垂直同步</div>
+<div class="detail-item"><strong>mailbox</strong>：邮箱模式，最新帧替换旧帧</div>
+<div class="detail-item"><strong>fifo</strong>：先进先出，等待垂直同步</div>
+</div>
+
+<span class="section-anchor" id="data-path"></span>
+<h3>3.4 数据路径</h3>
+<table>
+<thead>
+<tr><th>参数</th><th>格式</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--data-path</code></td><td>PATH</td><td>glmark2 模型、着色器和纹理的路径，默认为安装路径</td></tr>
+<tr><td><code>--extras-path</code></td><td>PATH</td><td>额外资源路径</td></tr>
+</tbody>
+</table>
+
+<span class="section-anchor" id="results"></span>
+<h3>3.5 结果输出</h3>
+<table>
+<thead>
+<tr><th>参数</th><th>格式</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--results</code></td><td>RESULTS</td><td>每个基准报告的结果类型，以 ':' 分隔，可选：fps, cpu, shader</td></tr>
+<tr><td><code>--results-file</code></td><td>FILE</td><td>保存结果的文件，格式由文件扩展名决定（csv, xml）</td></tr>
+</tbody>
+</table>
+
+<div class="detail-box">
+<h4>结果类型详解</h4>
+<div class="detail-item"><strong>fps</strong>：每秒帧数</div>
+<div class="detail-item"><strong>cpu</strong>：CPU 使用率（用户时间、系统时间、CPU 忙碌百分比）</div>
+<div class="detail-item"><strong>shader</strong>：着色器编译时间</div>
+</div>
+
+<span class="section-anchor" id="winsys-options"></span>
+<h3>3.6 窗口系统选项</h3>
+<table>
+<thead>
+<tr><th>参数</th><th>格式</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--winsys-options</code></td><td>opt1=val1:opt2=val2</td><td>窗口系统特定选项，以 ':' 分隔的键值对</td></tr>
+</tbody>
+</table>
+
+<span class="section-anchor" id="visual-config"></span>
+<h3>3.7 视觉配置详解</h3>
+<p><code>--visual-config</code> 参数的格式为：</p>
+<pre><code>id=ID:red=R:green=G:blue=B:alpha=A:buffer=BUF:stencil=STENCIL:samples=SAMPLES</code></pre>
+<table>
+<thead>
+<tr><th>参数</th><th>默认值</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>id</code></td><td>0</td><td>视觉配置 ID。设为非零值时忽略其他参数</td></tr>
+<tr><td><code>red</code></td><td>1</td><td>红色通道位数</td></tr>
+<tr><td><code>green</code></td><td>1</td><td>绿色通道位数</td></tr>
+<tr><td><code>blue</code></td><td>1</td><td>蓝色通道位数</td></tr>
+<tr><td><code>alpha</code></td><td>1</td><td>Alpha 通道位数</td></tr>
+<tr><td><code>buffer</code></td><td>1</td><td>颜色缓冲区位数</td></tr>
+<tr><td><code>stencil</code></td><td>-1</td><td>模板缓冲区位数</td></tr>
+<tr><td><code>samples</code></td><td>0</td><td>多重采样数</td></tr>
+</tbody>
+</table>
+<div class="info-box">参数可按任意顺序定义，省略的参数使用默认值。</div>
+
+<span class="section-anchor" id="debug-info"></span>
+<h3>3.8 调试与信息</h3>
+<table>
+<thead>
+<tr><th>参数</th><th>短选项</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--debug</code></td><td><code>-d</code></td><td>显示调试信息</td></tr>
+<tr><td><code>--version</code></td><td>-</td><td>显示程序版本</td></tr>
+<tr><td><code>--help</code></td><td><code>-h</code></td><td>显示帮助信息</td></tr>
+</tbody>
+</table>
+
+<span class="section-anchor" id="examples"></span>
+<h2>4. 使用示例</h2>
+
+<span class="section-anchor" id="example-basic"></span>
+<h3>4.1 基本使用</h3>
+<pre><code><span class="comment"># 运行默认基准测试</span>
+<span class="command">glmark2-wayland</span>
+
+<span class="comment"># 运行默认基准测试（DRM 后端）</span>
+<span class="command">glmark2-es2-drm</span>
+
+<span class="comment"># 指定窗口大小</span>
+<span class="command">glmark2-wayland</span> <span class="flag">-s</span> <span class="string">1920x1080</span>
+
+<span class="comment"># 全屏模式</span>
+<span class="command">glmark2-wayland</span> <span class="flag">--fullscreen</span></code></pre>
+
+<span class="section-anchor" id="example-selective"></span>
+<h3>4.2 选择性基准测试</h3>
+<pre><code><span class="comment"># 仅运行 build 场景</span>
+<span class="command">glmark2-wayland</span> <span class="flag">-b</span> <span class="string">build</span>
+
+<span class="comment"># 运行 build 场景的两个配置</span>
+<span class="command">glmark2-wayland</span> <span class="flag">-b</span> <span class="string">build:use-vbo=false</span> <span class="flag">-b</span> <span class="string">build:use-vbo=true</span>
+
+<span class="comment"># 从文件加载基准列表</span>
+<span class="command">glmark2-wayland</span> <span class="flag">-f</span> <span class="string">benchmarks.txt</span>
+
+<span class="comment"># 列出所有可用场景</span>
+<span class="command">glmark2-wayland</span> <span class="flag">-l</span></code></pre>
+
+<span class="section-anchor" id="example-offscreen"></span>
+<h3>4.3 离屏渲染（CI/CD）</h3>
+<pre><code><span class="comment"># 无头模式离屏渲染</span>
+<span class="command">glmark2-es2-null</span> <span class="flag">--off-screen</span>
+
+<span class="comment"># 指定离屏缓冲区数量</span>
+<span class="command">glmark2-es2-null</span> <span class="flag">--off-screen=5</span>
+
+<span class="comment"># 离屏渲染并保存结果</span>
+<span class="command">glmark2-es2-null</span> <span class="flag">--off-screen</span> <span class="flag">--results-file</span> <span class="string">results.csv</span></code></pre>
+
+<span class="section-anchor" id="example-profiling"></span>
+<h3>4.4 性能分析</h3>
+<pre><code><span class="comment"># 报告 FPS 和 CPU 使用率</span>
+<span class="command">glmark2-wayland</span> <span class="flag">--results</span> <span class="string">fps:cpu</span>
+
+<span class="comment"># 报告所有指标</span>
+<span class="command">glmark2-wayland</span> <span class="flag">--results</span> <span class="string">fps:cpu:shader</span>
+
+<span class="comment"># 保存结果到 CSV 文件</span>
+<span class="command">glmark2-wayland</span> <span class="flag">--results-file</span> <span class="string">output.csv</span>
+
+<span class="comment"># 保存结果到 XML 文件</span>
+<span class="command">glmark2-wayland</span> <span class="flag">--results-file</span> <span class="string">output.xml</span></code></pre>
+
+<span class="section-anchor" id="example-drm"></span>
+<h3>4.5 DRM/KMS 直接渲染</h3>
+<pre><code><span class="comment"># DRM 后端 OpenGL ES 2.0</span>
+<span class="command">glmark2-es2-drm</span>
+
+<span class="comment"># DRM 后端指定交换模式</span>
+<span class="command">glmark2-es2-drm</span> <span class="flag">--swap-mode</span> <span class="string">fifo</span>
+
+<span class="comment"># DRM 后端指定帧结束方式</span>
+<span class="command">glmark2-es2-drm</span> <span class="flag">--frame-end</span> <span class="string">finish</span></code></pre>
+
+<span class="section-anchor" id="example-validate"></span>
+<h3>4.6 验证模式</h3>
+<pre><code><span class="comment"># 验证渲染正确性</span>
+<span class="command">glmark2-wayland</span> <span class="flag">--validate</span></code></pre>
+
+<span class="section-anchor" id="example-advanced"></span>
+<h3>4.7 高级选项</h3>
+<pre><code><span class="comment"># 自定义视觉配置</span>
+<span class="command">glmark2-wayland</span> <span class="flag">--visual-config</span> <span class="string">red=8:green=8:blue=8:alpha=8:depth=24</span>
+
+<span class="comment"># 复用 GL 上下文</span>
+<span class="command">glmark2-wayland</span> <span class="flag">--reuse-context</span>
+
+<span class="comment"># 无限循环运行</span>
+<span class="command">glmark2-wayland</span> <span class="flag">--run-forever</span>
+
+<span class="comment"># 带屏幕注释</span>
+<span class="command">glmark2-wayland</span> <span class="flag">--annotate</span></code></pre>
+
+<span class="section-anchor" id="android"></span>
+<h2>5. Android 使用</h2>
+
+<span class="section-anchor" id="android-install"></span>
+<h3>5.1 安装</h3>
+<pre><code><span class="command">adb</span> install glmark2.apk</code></pre>
+
+<span class="section-anchor" id="android-params"></span>
+<h3>5.2 命令行参数</h3>
+<p>Android 版本可通过 intent 或文件传递参数：</p>
+<pre><code><span class="comment"># 通过 intent 传递参数</span>
+<span class="command">am</span> start <span class="flag">-a</span> android.intent.action.MAIN \
+  <span class="flag">-n</span> org.linaro.glmark2/org.linaro.glmark2.Glmark2Activity \
+  <span class="flag">-e</span> args <span class="string">'-b :duration=2 -b texture -f /path/file --debug'</span>
+
+<span class="comment"># 通过文件传递参数（/data/glmark2/args）</span>
+<span class="command">adb</span> shell <span class="string">"echo '-b :duration=2' > /data/glmark2/args"</span></code></pre>
+
+<span class="section-anchor" id="android-limitations"></span>
+<h3>5.3 Android 限制</h3>
+<div class="warning-box">
+  <strong>注意：</strong>Android 版本不支持以下选项：
+  <ul style="margin-top:8px;margin-bottom:0;">
+    <li><code>--validate</code></li>
+    <li><code>--frame-end</code></li>
+    <li><code>--off-screen</code></li>
+    <li><code>--reuse-context</code></li>
+    <li><code>--fullscreen</code></li>
+    <li><code>-l</code>, <code>--list-scenes</code></li>
+  </ul>
+</div>
+<p>Android 默认视觉配置：<code>red=5:green=6:blue=5:alpha=0:depth=16:buffer=1</code></p>
+
+<span class="section-anchor" id="output"></span>
+<h2>6. 输出解读</h2>
+
+<span class="section-anchor" id="output-stdout"></span>
+<h3>6.1 标准输出</h3>
+<pre><code>=======================================================
+    glmark2 2023.01
+=======================================================
+OpenGL Information
+    GL_VENDOR:     ...
+    GL_RENDERER:   ...
+    GL_VERSION:    ...
+=======================================================
+[build] use-vbo=false: FPS: 234
+[build] use-vbo=true: FPS: 345
+...
+=======================================================
+                                  glmark2 Score: 1234
+=======================================================</code></pre>
+
+<span class="section-anchor" id="output-csv"></span>
+<h3>6.2 CSV 结果文件</h3>
+<p>包含每个基准的 FPS、CPU 时间、着色器编译时间等数据。</p>
+
+<span class="section-anchor" id="output-xml"></span>
+<h3>6.3 XML 结果文件</h3>
+<p>结构化的 XML 格式结果，适合自动化分析。</p>
+
+<span class="section-anchor" id="dependencies"></span>
+<h2>7. 运行时依赖</h2>
+<table>
+<thead>
+<tr><th>后端</th><th>运行时库依赖</th></tr>
+</thead>
+<tbody>
+<tr><td>Wayland</td><td>libwayland-client, libwayland-egl, libEGL, libGLESv2 或 libGL</td></tr>
+<tr><td>DRM</td><td>libdrm, libgbm, libudev, libEGL, libGLESv2 或 libGL</td></tr>
+<tr><td>GBM</td><td>libgbm, libEGL, libGLESv2 或 libGL</td></tr>
+<tr><td>X11</td><td>libX11, libGL 或 libEGL+libGLESv2</td></tr>
+<tr><td>Null</td><td>libEGL, libGLESv2 或 libGL</td></tr>
+<tr><td>Android</td><td>libEGL, libGLESv2, libandroid</td></tr>
+</tbody>
+</table>
+
+<span class="section-anchor" id="env-vars"></span>
+<h2>8. 环境变量</h2>
+<table>
+<thead>
+<tr><th>变量</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GLMARK_DATA_PATH</code></td><td>数据文件路径（编译时默认值）</td></tr>
+<tr><td><code>GLMARK_EXTRAS_PATH</code></td><td>额外资源路径（编译时设置）</td></tr>
+</tbody>
+</table>
+
+<div class="footer">
+  glmark2 使用说明与参数文档 &mdash; 基于glmark2 2023.01版本整理
+</div>
+
+</main>
+
+<script>
+(function() {
+  var links = document.querySelectorAll('.sidebar a');
+  var sections = [];
+  links.forEach(function(link) {
+    var id = link.getAttribute('href');
+    if (id && id.startsWith('#')) {
+      var anchor = document.querySelector(id) || document.querySelector('span.section-anchor' + id);
+      if (anchor) sections.push({ el: anchor, link: link });
+    }
+  });
+
+  function onScroll() {
+    var scrollTop = window.scrollY;
+    var current = null;
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].el.offsetTop - 100 <= scrollTop) {
+        current = sections[i];
+      }
+    }
+    links.forEach(function(l) { l.classList.remove('active'); });
+    if (current) current.link.classList.add('active');
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+
+</body>
+</html>

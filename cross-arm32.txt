@@ -1,0 +1,16 @@
+[binaries]
+c = 'arm-linux-gnueabihf-gcc'
+cpp = 'arm-linux-gnueabihf-g++'
+ar = 'arm-linux-gnueabihf-ar'
+strip = 'arm-linux-gnueabihf-strip'
+pkgconfig = '/workspace/pkg-config-arm32'
+
+[built-in options]
+c_args = ['-I/usr/include/arm-linux-gnueabihf']
+cpp_args = ['-I/usr/include/arm-linux-gnueabihf']
+
+[host_machine]
+system = 'linux'
+cpu_family = 'arm'
+cpu = 'armv7l'
+endian = 'little'

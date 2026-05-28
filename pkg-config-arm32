@@ -1,0 +1,3 @@
+#!/bin/bash
+export PKG_CONFIG_LIBDIR=/usr/lib/arm-linux-gnueabihf/pkgconfig:/usr/share/pkgconfig
+exec pkg-config "$@"
